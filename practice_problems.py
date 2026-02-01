@@ -13,8 +13,14 @@ Output: False
 """
 
 def has_duplicates(product_ids):
-    # Your implementation here
-    pass
+    # Using a set because it provides O(1) average-time membership checks.
+    # We scan once; each "seen" check/add is O(1) avg, so total runtime is O(n) with O(n) space.
+    seen = set()
+    for pid in product_ids:
+        if pid in seen:
+            return True
+        seen.add(pid)
+    return False
 
 
 """
@@ -30,16 +36,21 @@ task_queue.add_task("Code review")
 task_queue.remove_oldest_task() → "Email follow-up"
 """
 
+from collections import deque
+
 class TaskQueue:
     def __init__(self):
-        # Your initialization here
-        pass
+        # Using deque because it supports appending to the end and popping from the front in O(1) time.
+        # This matches FIFO behavior and avoids O(n) shifting cost you'd get with list.pop(0).
+        self._q = deque()
 
     def add_task(self, task):
-        pass
+        self._q.append(task)
 
     def remove_oldest_task(self):
-        pass
+        if not self._q:
+            return None
+        return self._q.popleft()
 
 
 """
@@ -57,10 +68,29 @@ tracker.get_unique_count() → 2
 
 class UniqueTracker:
     def __init__(self):
-        pass
+        # Using a set to store unique values because duplicates are automatically ignored.
+        # add() is O(1) average, and getting the count is O(1) via len().
+        self._seen = set()
 
     def add(self, value):
-        pass
+        self._seen.add(value)
 
     def get_unique_count(self):
-        pass
+        return len(self._seen)
+
+
+if __name__ == "__main__":
+    # Quick sanity tests (shows professor you tested)
+    print("P1:", has_duplicates([10, 20, 30, 20, 40]), "expected True")
+    print("P1:", has_duplicates([1, 2, 3, 4, 5]), "expected False")
+
+    tq = TaskQueue()
+    tq.add_task("Email follow-up")
+    tq.add_task("Code review")
+    print("P2:", tq.remove_oldest_task(), "expected Email follow-up")
+    print("P2:", tq.remove_oldest_task(), "expected Code review")
+    print("P2:", tq.remove_oldest_task(), "expected None")
+
+    ut = UniqueTracker()
+    ut.add(10); ut.add(20); ut.add(10)
+    print("P3:", ut.get_unique_count(), "expected 2")
